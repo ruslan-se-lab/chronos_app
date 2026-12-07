@@ -1,0 +1,16 @@
+
+name: Элемент невыполненной работы (PBI)
+description: Новая пользовательская история
+labels: ["pbi"]
+body:
+  - type: input
+    id: ticket
+    attributes:
+      label: Ticket ID
+      description: Внешний идентификатор тикета
+  - type: textarea
+    id: story
+    attributes:
+      label: Описание
+    validations:
+      required: true
