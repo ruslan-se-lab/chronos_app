@@ -1,0 +1,31 @@
+name: Chronos CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  BUILD_CONFIGURATION: debug
+
+jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v4
+
+      - name: Версия Flutter
+        run: flutter --version
+
+      - name: Восстановить зависимости
+        run: flutter pub get
+
+      - name: Статический анализ
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Тесты
+        run: |
+          if (Test-Path test) { flutter test } else { Write-Host "Тестов нет" }
