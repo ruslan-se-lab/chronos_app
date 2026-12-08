@@ -30,7 +30,7 @@ jobs:
         shell: powershell
         run: |
           [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-          if (-not (Test-Path test)) { Write-Host "Нет папки test"; exit 1 }
+          if (-not (Test-Path test)) { Write-Host "No test folder"; exit 1 }
           flutter test --reporter json | Out-File test-results.jsonl -Encoding utf8
           $code = $LASTEXITCODE
           $names = @{}; $rows = @(); $passed = 0; $failed = 0; $skipped = 0
@@ -40,16 +40,17 @@ jobs:
             if ($e.type -eq 'testStart') { $names[[string]$e.test.id] = $e.test.name }
             elseif ($e.type -eq 'testDone' -and -not $e.hidden) {
               $name = ($names[[string]$e.testID]) -replace '\|', '\|'
-              if ($e.skipped) { $skipped++; $st = 'пропущен' }
-              elseif ($e.result -eq 'success') { $passed++; $st = '✅ пройден' }
-              else { $failed++; $st = '❌ упал' }
+              if ($e.skipped) { $skipped++; $st = [regex]::Unescape('\u043f\u0440\u043e\u043f\u0443\u0449\u0435\u043d') }
+              elseif ($e.result -eq 'success') { $passed++; $st = [regex]::Unescape('\u2705 \u043f\u0440\u043e\u0439\u0434\u0435\u043d') }
+              else { $failed++; $st = [regex]::Unescape('\u274c \u0443\u043f\u0430\u043b') }
               $rows += "| $name | $st |"
             }
           }
           $total = $passed + $failed + $skipped
-          $md = @("## Результаты тестов Chronos", "",
-            "Всего: $total | Пройдено: $passed | Упало: $failed | Пропущено: $skipped", "",
-            "| Тест | Результат |", "|---|---|") + $rows
+          $h = [regex]::Unescape('## \u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u0442\u0435\u0441\u0442\u043e\u0432 Chronos')
+          $s = [regex]::Unescape("\u0412\u0441\u0435\u0433\u043e: $total | \u041f\u0440\u043e\u0439\u0434\u0435\u043d\u043e: $passed | \u0423\u043f\u0430\u043b\u043e: $failed | \u041f\u0440\u043e\u043f\u0443\u0449\u0435\u043d\u043e: $skipped")
+          $th = [regex]::Unescape('| \u0422\u0435\u0441\u0442 | \u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 |')
+          $md = @($h, "", $s, "", $th, "|---|---|") + $rows
           $text = ($md -join "`n") + "`n"
           [System.IO.File]::AppendAllText($env:GITHUB_STEP_SUMMARY, $text, (New-Object System.Text.UTF8Encoding $false))
           if ($code -ne 0) { exit $code }
