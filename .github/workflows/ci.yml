@@ -27,5 +27,29 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Тесты
+        shell: powershell
         run: |
-          if (Test-Path test) { flutter test } else { Write-Host "Тестов нет" }
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          if (-not (Test-Path test)) { Write-Host "Нет папки test"; exit 1 }
+          flutter test --reporter json | Out-File test-results.jsonl -Encoding utf8
+          $code = $LASTEXITCODE
+          $names = @{}; $rows = @(); $passed = 0; $failed = 0; $skipped = 0
+          foreach ($line in Get-Content test-results.jsonl -Encoding UTF8) {
+            if (-not $line.StartsWith('{')) { continue }
+            $e = $line | ConvertFrom-Json
+            if ($e.type -eq 'testStart') { $names[[string]$e.test.id] = $e.test.name }
+            elseif ($e.type -eq 'testDone' -and -not $e.hidden) {
+              $name = ($names[[string]$e.testID]) -replace '\|', '\|'
+              if ($e.skipped) { $skipped++; $st = 'пропущен' }
+              elseif ($e.result -eq 'success') { $passed++; $st = '✅ пройден' }
+              else { $failed++; $st = '❌ упал' }
+              $rows += "| $name | $st |"
+            }
+          }
+          $total = $passed + $failed + $skipped
+          $md = @("## Результаты тестов Chronos", "",
+            "Всего: $total | Пройдено: $passed | Упало: $failed | Пропущено: $skipped", "",
+            "| Тест | Результат |", "|---|---|") + $rows
+          $text = ($md -join "`n") + "`n"
+          [System.IO.File]::AppendAllText($env:GITHUB_STEP_SUMMARY, $text, (New-Object System.Text.UTF8Encoding $false))
+          if ($code -ne 0) { exit $code }
