@@ -38,7 +38,7 @@ jobs:
           if (Test-Path test) { flutter test } else { Write-Host "Тестов нет" }
 
       - name: Сборка Android (release)
-        run: flutter build apk --release
+        run: flutter build apk --release --no-tree-shake-icons --target-platform android-arm64
 
       - name: Сохранить артефакт сборки
         uses: actions/upload-artifact@v4
