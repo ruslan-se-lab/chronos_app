@@ -1,0 +1,21 @@
+name: Запрос на изменение
+description: Изменение требований или объёма работ
+title: "[CR] "
+labels: ["change-request"]
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: Что нужно изменить
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Обоснование
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Влияние на объём, сроки и данные

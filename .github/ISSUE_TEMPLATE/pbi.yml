@@ -1,16 +1,24 @@
-
 name: Элемент невыполненной работы (PBI)
-description: Новая пользовательская история
+description: Пользовательская история с критериями приёмки
+title: "[PBI] "
 labels: ["pbi"]
 body:
   - type: input
     id: ticket
     attributes:
       label: Ticket ID
-      description: Внешний идентификатор тикета
+      description: Внешний идентификатор тикета (например, CHR-101)
   - type: textarea
     id: story
     attributes:
-      label: Описание
+      label: История
+      description: Как <роль>, я хочу <действие>, чтобы <результат>
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Критерии приёмки
+      placeholder: "- [ ] ..."
     validations:
       required: true

@@ -1,0 +1,21 @@
+name: Проблема (Problem)
+description: Препятствие в работе команды или процессе
+title: "[Problem] "
+labels: ["problem"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Описание проблемы
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Влияние на проект
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Предлагаемое решение
